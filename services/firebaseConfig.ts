@@ -21,7 +21,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
-// Inicializar Firestore con persistencia avanzada para una experiencia offline suave
+// Inicializar Firestore con persistencia optimizada
+// Usamos cache local persistente para que la app funcione 100% offline tras el primer login exitoso
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({
     tabManager: persistentMultipleTabManager() 

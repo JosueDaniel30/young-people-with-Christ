@@ -6,7 +6,7 @@
 
 This contains everything you need to run your app locally.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1G9_kuxm08Q0LNR27EXEN_Rp0miPVeLam
+View your app in AI Studio: https://ai.studio/apps/fcbf23d7-90d5-4e25-a73c-ea4f436a9d87
 
 ## Run Locally
 

@@ -3,26 +3,22 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Función para verificar si el usuario está autenticado
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Perfiles de Usuario: Solo el dueño escribe, todos los autenticados leen
     match /users/{userId} {
       allow read: if isSignedIn();
       allow write: if request.auth.uid == userId;
     }
 
-    // Reflexiones de la Comunidad
     match /reflections/{docId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn() && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']));
+      allow update: if isSignedIn();
       allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
     }
 
-    // Altar de Oración
     match /prayerRequests/{docId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
@@ -30,12 +26,25 @@ service cloud.firestore {
       allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
     }
 
-    // Lecciones de Discipulado
     match /lessons/{docId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn();
-      allow update: if isSignedIn() && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']));
+      allow update: if isSignedIn();
       allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
+    }
+
+    match /playlists/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
+    }
+
+    // Reglas para Actividades Globales
+    match /activities/{docId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow delete: if false; // Nadie borra el historial de gloria
     }
   }
 }

@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { MessageSquare, Heart, Share2, Send, Sparkles, PlusCircle, Clock, Quote, Lamp, Zap, RefreshCw, BookOpen, Loader2 } from 'lucide-react';
+import { MessageSquare, Heart, Share2, Send, Sparkles, PlusCircle, Clock, Quote, Lamp, Zap, RefreshCw, BookOpen, Loader2, X, Bookmark, ArrowDown, Flame } from 'lucide-react';
 import { loadDB, addReflection, likeReflection, subscribeToReflections } from '../store/db';
 import { feedback } from '../services/audioFeedback';
 import { shareContent } from '../services/shareService';
@@ -11,29 +11,27 @@ const Community: React.FC<{ refreshState: () => void }> = ({ refreshState }) => 
   const isDarkMode = state.user.theme === 'dark';
   const [newReflectionText, setNewReflectionText] = useState('');
   const [showForm, setShowForm] = useState(false);
-  const [reflections, setReflections] = useState<Reflection[]>(state.reflections || []);
+  const [reflections, setReflections] = useState<Reflection[]>([]);
   const [isSyncing, setIsSyncing] = useState(true);
-  
   const [dailyVerse, setDailyVerse] = useState<BibleVerse | null>(null);
 
   useEffect(() => {
     const cached = localStorage.getItem('ignite_daily_verse');
-    if (cached) setDailyVerse(JSON.parse(cached));
-
-    // Suscribirse a cambios en tiempo real
+    if (cached) {
+      setDailyVerse(JSON.parse(cached));
+    }
+    
     const unsubscribe = subscribeToReflections((data) => {
       setReflections(data);
       setIsSyncing(false);
       refreshState();
     });
-
     return () => unsubscribe();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newReflectionText.trim()) return;
-
     feedback.playClick();
     await addReflection({ 
       text: newReflectionText,
@@ -44,134 +42,115 @@ const Community: React.FC<{ refreshState: () => void }> = ({ refreshState }) => 
     feedback.playSuccess();
   };
 
-  const handleLike = (id: string) => {
+  const handleReflectOnVerse = () => {
     feedback.playClick();
-    likeReflection(id);
+    setShowForm(true);
   };
 
   return (
-    <div className="p-4 sm:p-10 max-w-4xl mx-auto space-y-12 animate-in fade-in duration-700 pb-32">
+    <div className="p-4 sm:p-10 max-w-5xl mx-auto space-y-12 animate-in fade-in duration-700 pb-40">
       
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-6">
-        <div className="text-center sm:text-left">
-          <div className="flex items-center justify-center sm:justify-start gap-3 mb-2">
-            <h2 className={`text-4xl sm:text-6xl font-black uppercase tracking-tighter font-heading ${isDarkMode ? 'text-white' : 'text-amber-950'}`}>
-              MURO DE <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-600">VIDA</span>
-            </h2>
-            {isSyncing && <Loader2 className="w-5 h-5 text-amber-500 animate-spin" />}
-          </div>
-          <p className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-600/60">Conectados en el Espíritu</p>
+      {/* Header Chilero */}
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-8 px-4">
+        <div className="text-center sm:text-left space-y-2">
+          <h2 className="text-4xl sm:text-8xl font-black uppercase tracking-tighter font-heading leading-none italic">
+            MURO DE <span className="text-amber-500">VIDA</span>
+          </h2>
+          <p className="text-[10px] font-black uppercase tracking-[0.5em] text-amber-600/40">Conexión espiritual</p>
         </div>
-        
-        <button 
-          onClick={() => { feedback.playClick(); setShowForm(!showForm); }}
-          className="group relative px-8 py-4 bg-gradient-to-r from-amber-600 to-orange-700 text-white rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-3"
-        >
-          <PlusCircle className="w-5 h-5 group-hover:rotate-90 transition-transform" />
-          Nueva Reflexión
+        <button onClick={() => setShowForm(true)} className="w-full sm:w-auto group relative px-14 py-6 bg-amber-600 text-white rounded-[2rem] sm:rounded-[2.5rem] font-black uppercase text-[11px] tracking-widest shadow-2xl transition-all flex items-center justify-center gap-4">
+          <PlusCircle className="w-6 h-6" /> Nueva Reflexión
         </button>
       </div>
 
-      {dailyVerse && !showForm && (
-        <section className={`p-8 rounded-[3rem] border-2 relative overflow-hidden group transition-all ${isDarkMode ? 'bg-amber-950/20 border-amber-500/10' : 'bg-amber-50 border-amber-100'}`}>
-           <div className="absolute -top-10 -right-10 opacity-5 group-hover:rotate-12 transition-transform duration-1000">
-              <Zap className="w-40 h-40 text-amber-500 fill-current" />
-           </div>
-           <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-              <div className="flex-1 space-y-3 text-center sm:text-left">
-                 <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <BookOpen className="w-4 h-4 text-amber-600" />
-                    <span className="text-[9px] font-black uppercase tracking-widest text-amber-600">Inspiración de hoy</span>
-                 </div>
-                 <p className={`text-lg font-bold italic ${isDarkMode ? 'text-amber-100' : 'text-amber-900'}`}>"{dailyVerse.text}"</p>
-                 <span className="block text-[10px] font-black uppercase tracking-widest opacity-40">{dailyVerse.book} {dailyVerse.chapter}:{dailyVerse.verse}</span>
+      {/* Versículo Diario */}
+      {dailyVerse && (
+        <section className={`mx-2 sm:mx-0 relative p-8 sm:p-16 rounded-[3rem] sm:rounded-[4.5rem] border-2 overflow-hidden transition-all group ${isDarkMode ? 'bg-amber-950/10 border-amber-500/10 shadow-2xl' : 'bg-white border-amber-100 shadow-2xl'}`}>
+          <div className="absolute top-0 right-0 w-80 h-80 bg-amber-600/10 blur-[100px] -mr-32 -mt-32" />
+          <div className="relative z-10 space-y-10">
+            <div className="flex items-center gap-5">
+              <div className="p-4 bg-amber-600 rounded-2xl text-white shadow-xl">
+                <Bookmark className="w-6 h-6 fill-current" />
               </div>
-              <button 
-                onClick={() => { feedback.playClick(); setShowForm(true); }}
-                className="px-6 py-3 rounded-xl bg-amber-600 text-white font-black uppercase text-[9px] tracking-widest shadow-lg shadow-amber-600/20 hover:scale-105 active:scale-95 transition-all"
-              >
-                Reflexionar
-              </button>
-           </div>
+              <span className="text-[10px] font-black uppercase tracking-[0.5em] text-amber-600">Palabra de Hoy</span>
+            </div>
+            <h3 className={`text-2xl sm:text-5xl font-black italic leading-tight tracking-tighter ${isDarkMode ? 'text-amber-50' : 'text-amber-950'}`}>
+              "{dailyVerse.text}"
+            </h3>
+            <button onClick={handleReflectOnVerse} className={`w-full sm:w-auto px-10 py-6 rounded-[2rem] font-black uppercase text-[10px] tracking-[0.2em] flex items-center justify-center gap-4 transition-all ${isDarkMode ? 'bg-white/5 text-amber-500' : 'bg-amber-50 text-amber-700'}`}>
+              <MessageSquare className="w-5 h-5" /> Reflexionar
+            </button>
+          </div>
         </section>
       )}
 
-      {showForm && (
-        <form onSubmit={handleSubmit} className={`p-8 rounded-[3rem] border-2 animate-in slide-in-from-top duration-500 space-y-6 ${isDarkMode ? 'bg-amber-950/20 border-amber-500/10 shadow-2xl shadow-amber-900/10' : 'bg-white border-amber-100 shadow-2xl shadow-amber-100/30'}`}>
-          <div className="flex items-center gap-4 mb-2">
-             <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center text-amber-500">
-               <Sparkles className="w-5 h-5" />
-             </div>
-             <p className="text-[10px] font-black uppercase tracking-widest text-amber-600">Comparte tu luz con la iglesia</p>
-          </div>
-          
-          <textarea 
-            value={newReflectionText}
-            onChange={(e) => setNewReflectionText(e.target.value)}
-            placeholder="¿Qué te dice Dios hoy?..."
-            className={`w-full p-8 rounded-[2rem] h-40 outline-none focus:ring-2 focus:ring-amber-500 transition-all text-lg font-medium leading-relaxed resize-none ${isDarkMode ? 'bg-black/40 text-white border-white/5' : 'bg-amber-50/50 text-amber-950 border-transparent'}`}
-          />
-          
-          <div className="flex justify-end gap-4">
-            <button type="button" onClick={() => setShowForm(false)} className="px-6 py-3 text-[10px] font-black uppercase tracking-widest text-amber-700/40">Cancelar</button>
-            <button 
-              type="submit" 
-              className="px-10 py-4 rounded-xl bg-amber-600 text-white font-black text-[10px] uppercase tracking-widest flex items-center gap-3 shadow-xl"
-            >
-              Publicar Altar (+50 XP)
-            </button>
-          </div>
-        </form>
-      )}
-
-      <div className="space-y-10">
-        {reflections.length > 0 ? (
-          reflections.map((ref) => (
-            <div key={ref.id} className={`p-10 rounded-[3.5rem] border-2 transition-all hover:scale-[1.01] relative group overflow-hidden ${isDarkMode ? 'bg-amber-950/20 border-white/5 shadow-amber-900/5' : 'bg-white border-amber-50 shadow-xl shadow-amber-100/20'}`}>
-              <div className="absolute top-0 right-0 p-8 opacity-5 text-amber-500">
-                <Quote className="w-24 h-24 fill-current" />
-              </div>
-              <div className="flex flex-col sm:flex-row gap-8 relative z-10">
-                <div className="shrink-0 flex sm:flex-col items-center gap-4">
-                  <img src={ref.userPhoto} alt={ref.userName} className="w-16 h-16 rounded-[1.5rem] object-cover border-2 border-amber-500/20 shadow-lg" />
+      {/* Listado de Reflexiones */}
+      <div className="space-y-8 px-2 sm:px-0">
+        {reflections.map((ref) => (
+          <div key={ref.id} className={`group p-8 sm:p-14 rounded-[3rem] sm:rounded-[4.5rem] border-2 transition-all relative overflow-hidden ${isDarkMode ? 'bg-amber-950/20 border-white/5 shadow-3xl' : 'bg-white border-amber-50 shadow-2xl'}`}>
+            <div className="flex flex-col sm:flex-row gap-8 sm:gap-12">
+              <div className="shrink-0 flex items-center sm:flex-col gap-4">
+                <img src={ref.userPhoto} className="w-16 h-16 sm:w-20 sm:h-20 rounded-[1.5rem] object-cover border-2 border-amber-500/20 shadow-xl" alt="" />
+                <div className="sm:text-center">
+                   <h4 className="font-black text-sm uppercase italic">{ref.userName.split(' ')[0]}</h4>
+                   <span className="text-[7px] font-black uppercase text-amber-600/40 tracking-widest">{new Date(ref.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                 </div>
-                <div className="flex-1 space-y-6">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className={`font-black text-xl tracking-tight ${isDarkMode ? 'text-amber-50' : 'text-amber-950'}`}>{ref.userName}</h4>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Clock className="w-3 h-3 text-amber-700/40" />
-                        <span className="text-[9px] text-amber-700/40 font-black uppercase tracking-widest">{new Date(ref.timestamp).toLocaleString()}</span>
-                        {ref.verseReference && (
-                          <span className="text-[8px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 font-black uppercase tracking-widest">{ref.verseReference}</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <p className={`text-xl sm:text-2xl leading-relaxed font-medium italic ${isDarkMode ? 'text-amber-200' : 'text-amber-800'}`}>"{ref.text}"</p>
-                  <div className="pt-8 border-t border-amber-500/10 flex items-center justify-between">
-                    <div className="flex items-center gap-6">
-                      <button onClick={() => handleLike(ref.id)} className="flex items-center gap-3 group/btn">
-                        <Heart className={`w-5 h-5 text-orange-500 ${ref.likes > 0 ? 'fill-current' : ''}`} />
-                        <span className="text-sm font-black text-amber-700/60">{ref.likes}</span>
-                      </button>
-                      <button onClick={() => shareContent(`Reflexión de ${ref.userName}`, ref.text)} className="flex items-center gap-3">
-                        <Share2 className="w-5 h-5 text-amber-600" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-amber-700/40">Compartir</span>
-                      </button>
-                    </div>
-                  </div>
+              </div>
+              <div className="flex-1 space-y-8">
+                <p className={`text-xl sm:text-3xl leading-[1.6] font-medium italic ${isDarkMode ? 'text-amber-50/90' : 'text-amber-950'}`}>"{ref.text}"</p>
+                <div className="pt-6 border-t border-amber-500/10 flex items-center justify-between">
+                  <button onClick={() => { feedback.playClick(); likeReflection(ref.id); }} className="flex items-center gap-3 px-6 py-3 rounded-xl bg-orange-500/5 text-orange-600 font-black text-[10px] uppercase">
+                    <Heart className={`w-5 h-5 ${ref.likes > 0 ? 'fill-current' : ''}`} /> {ref.likes}
+                  </button>
+                  <button onClick={() => shareContent(`Reflexión`, ref.text)} className="p-3 text-amber-600/30 hover:text-amber-500">
+                    <Share2 className="w-5 h-5" />
+                  </button>
                 </div>
               </div>
             </div>
-          ))
-        ) : (
-          <div className="py-40 text-center space-y-6">
-             <MessageSquare className="w-12 h-12 text-amber-200 mx-auto" />
-             <p className="text-lg font-bold opacity-30 uppercase tracking-widest text-amber-800">El muro está esperando tu voz, hijo mío.</p>
           </div>
-        )}
+        ))}
       </div>
+
+      {/* MODAL DE REFLEXIÓN */}
+      {showForm && (
+        <div className="fixed inset-0 z-[300] flex flex-col sm:justify-center sm:items-center bg-black/95 backdrop-blur-xl animate-in fade-in p-0 sm:p-6">
+          <div className="relative w-full h-full sm:h-auto sm:max-w-2xl sm:rounded-[4.5rem] bg-[#050301] border-t-2 sm:border-2 border-amber-500/20 flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95">
+            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-amber-600 to-yellow-500" />
+            
+            <header className="p-6 sm:p-10 flex items-center justify-between border-b border-white/5 sticky top-0 bg-[#050301] z-10">
+               <div className="flex flex-col">
+                  <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-tighter text-white italic">Mi Revelación</h3>
+                  <p className="text-[9px] font-black uppercase tracking-[0.4em] text-amber-600/40">Brilla hoy</p>
+               </div>
+               <button onClick={() => setShowForm(false)} className="p-4 bg-white/5 hover:bg-white/10 rounded-2xl text-white transition-all shadow-xl">
+                  <X className="w-6 h-6" />
+               </button>
+            </header>
+
+            <div className="flex-1 overflow-y-auto p-6 sm:p-16 space-y-8 scrollbar-hide">
+              <div className="space-y-8">
+                {dailyVerse && (
+                  <div className="p-6 rounded-[1.5rem] bg-white/5 border border-white/5 border-l-4 border-l-amber-600">
+                     <p className="text-xs font-medium text-slate-400 italic">"{dailyVerse.text}"</p>
+                  </div>
+                )}
+                
+                <div className="space-y-2">
+                   <label className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-600/60 ml-4">Mensaje</label>
+                   <textarea value={newReflectionText} onChange={(e) => setNewReflectionText(e.target.value)} placeholder="Dios me dijo..." className="w-full p-8 rounded-[2rem] bg-white/5 border-2 border-white/5 text-white outline-none focus:border-amber-500 h-64 resize-none text-xl font-medium transition-all" autoFocus />
+                </div>
+              </div>
+
+              <div className="pt-6 pb-12 sm:pb-0">
+                <button onClick={handleSubmit} disabled={!newReflectionText.trim()} className="w-full py-8 rounded-[2.5rem] bg-amber-600 text-white font-black uppercase tracking-[0.3em] text-[10px] shadow-2xl active:scale-95 transition-all">
+                  <Flame className="w-5 h-5 inline mr-2" /> Publicar (+50 XP)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

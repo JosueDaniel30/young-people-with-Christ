@@ -3,10 +3,6 @@ import { BibleVerse } from "../types";
 import { fetchFullChapter, searchLocalBible } from "./bibleRepository";
 import { BIBLE_TOPICS, BIBLE_BOOKS } from "../constants";
 
-/**
- * bibleService.ts - Motor de búsqueda y versículos 100% LOCAL
- */
-
 const LOCAL_VERSES: BibleVerse[] = [
   { book: 'Josué', chapter: 1, verse: 9, text: 'Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.' },
   { book: 'Salmos', chapter: 23, verse: 1, text: 'Jehová es mi pastor; nada me faltará.' },
@@ -19,13 +15,14 @@ const LOCAL_VERSES: BibleVerse[] = [
   { book: '1 Corintios', chapter: 16, verse: 14, text: 'Todas vuestras cosas sean hechas con amor.' },
   { book: 'Salmos', chapter: 46, verse: 1, text: 'Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.' },
   { book: 'Proverbios', chapter: 4, verse: 23, text: 'Sobre toda cosa guardada, guarda tu corazón; porque de él mana la vida.' },
-  { book: 'Juan', chapter: 3, verse: 16, text: 'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.' }
+  { book: 'Juan', chapter: 3, verse: 16, text: 'Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.' },
+  { book: 'Isaías', chapter: 41, verse: 10, text: 'No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios que te esfuerzo; siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.' },
+  { book: 'Romanos', chapter: 12, verse: 2, text: 'No os conforméis a este siglo, sino transformaos por medio de la renovación de vuestro entendimiento.' }
 ];
 
 const normalizeText = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 export const getRandomVerse = async (): Promise<BibleVerse> => {
-  // Rotación basada en el día del año para que sea el mismo para todos cada día sin IA
   const dayOfYear = Math.floor((new Date().getTime() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
   const index = dayOfYear % LOCAL_VERSES.length;
   return LOCAL_VERSES[index];
@@ -39,33 +36,53 @@ const findDirectReference = (query: string) => {
     const bookNorm = normalizeText(book);
     if (normalized.startsWith(bookNorm)) {
       const remaining = normalized.replace(bookNorm, "").trim();
-      const chapter = parseInt(remaining.split(/[:\s]/)[0]);
-      if (!isNaN(chapter)) {
-        return { book, chapter };
+      const match = remaining.match(/^(\d+)(?:[:\s](\d+))?$/);
+      if (match) {
+        return { 
+          book, 
+          chapter: parseInt(match[1]), 
+          verse: match[2] ? parseInt(match[2]) : null 
+        };
       }
+      if (remaining === "") return { book, chapter: 1, verse: null };
     }
   }
   return null;
 };
 
-export const searchBible = async (params: any) => {
+export const searchBible = async (params: any): Promise<BibleVerse[]> => {
   if (params.book && params.chapter && !params.query) {
     return await fetchFullChapter(params.book, params.chapter);
   }
 
-  const queryText = normalizeText(typeof params === 'string' ? params : params.query);
-  if (!queryText) return [];
+  const queryText = typeof params === 'string' ? params : params.query;
+  if (!queryText || queryText.length < 2) return [];
+  const normalizedQuery = normalizeText(queryText);
 
   const directRef = findDirectReference(queryText);
   if (directRef) {
     const verses = await fetchFullChapter(directRef.book, directRef.chapter);
-    return verses.length > 0 ? verses.slice(0, 5) : [];
+    if (directRef.verse) {
+      const specific = verses.find(v => v.verse === directRef.verse);
+      return specific ? [specific] : verses.slice(0, 10);
+    }
+    return verses.slice(0, 15);
   }
 
-  const topicMatch = Object.keys(BIBLE_TOPICS).find(topic => queryText.includes(topic));
-  if (topicMatch) {
-    return BIBLE_TOPICS[topicMatch];
-  }
+  const topicMatch = Object.keys(BIBLE_TOPICS).find(topic => normalizedQuery.includes(topic));
+  if (topicMatch) return BIBLE_TOPICS[topicMatch];
 
-  return searchLocalBible(queryText);
+  const localResults = LOCAL_VERSES.filter(v => 
+    normalizeText(v.text).includes(normalizedQuery) || 
+    normalizeText(v.book).includes(normalizedQuery)
+  );
+
+  const historyResults = searchLocalBible(queryText);
+
+  const combined = [...localResults, ...historyResults];
+  return combined.filter((v, index, self) =>
+    index === self.findIndex((t) => (
+      t.book === v.book && t.chapter === v.chapter && t.verse === v.verse
+    ))
+  ).slice(0, 30);
 };

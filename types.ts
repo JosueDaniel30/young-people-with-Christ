@@ -6,7 +6,7 @@ export interface User {
   photoUrl: string;
   points: number;
   streak: number;
-  totalLogins?: number; // Nueva métrica para insignias de frecuencia
+  totalLogins?: number;
   level: number;
   lastLoginDate: string; 
   badges: Badge[];
@@ -34,7 +34,8 @@ export interface Lesson {
   attachment?: {
     name: string;
     type: string;
-    data: string; // Base64 representation for demo/local storage purposes
+    data: string; // Base64
+    size?: string;
   };
 }
 
@@ -47,8 +48,8 @@ export interface PrayerRequest {
   category: 'Salud' | 'Familia' | 'Estudios' | 'Provisión' | 'Guía' | 'Otros';
   createdAt: any;
   prayersCount: number;
-  prayers: string[]; // IDs de usuarios que están orando
-  status?: 'active' | 'answered'; // Nuevo campo
+  prayers: string[];
+  status?: 'active' | 'answered';
 }
 
 export interface Reflection {
@@ -120,12 +121,12 @@ export interface Study {
 
 export interface Playlist {
   id: string;
-  userId: string; // ID del creador
+  userId: string;
   title: string;
   creator: string;
   spotifyLink?: string;
   ytMusicLink?: string;
   likes: number;
   cover?: string;
-  shared: boolean; // Si aparece en el muro público
+  shared: boolean;
 }

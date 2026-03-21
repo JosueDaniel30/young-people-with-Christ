@@ -1,58 +1,43 @@
 
 /* 
-  Ignite Youth - Custom Design System
-  Estilos base para complementar Tailwind CDN.
+  Ignite Youth - Adaptive Design System
+  Estilos optimizados para móviles y Obsidian Glass UI.
 */
 
 :root {
-  --bg-dark: #111111;
+  --bg-dark: #050402;
   --bg-light: #fffcf8;
   --brand-color: #d97706;
 }
 
-/* Forzar renderizado correcto */
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
+  overflow-x: hidden;
 }
 
 body {
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: contain;
+  overscroll-behavior-y: none; /* Previene rebote elástico que rompe modales */
   -webkit-font-smoothing: antialiased;
 }
 
-/* Efecto Glassmorphism */
+/* Efecto Obsidian Glass Premium */
 .glass {
-  background: rgba(255, 255, 255, 0.7) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(217, 119, 6, 0.1) !important;
-}
-
-.dark .glass {
   background: rgba(20, 20, 20, 0.6) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
+  backdrop-filter: blur(40px) !important;
+  -webkit-backdrop-filter: blur(40px) !important;
   border: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
 /* Mesh Gradient Dinámico */
 .mesh-gradient {
-  background-color: var(--bg-light);
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.08) 0, transparent 50%), 
-    radial-gradient(at 100% 0%, rgba(180, 83, 9, 0.08) 0, transparent 50%) !important;
-  background-attachment: fixed;
-}
-
-.dark .mesh-gradient {
   background-color: var(--bg-dark);
   background-image: 
-    radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.1) 0, transparent 50%), 
-    radial-gradient(at 100% 0%, rgba(180, 83, 9, 0.08) 0, transparent 50%) !important;
+    radial-gradient(at 0% 0%, rgba(217, 119, 6, 0.12) 0, transparent 50%), 
+    radial-gradient(at 100% 100%, rgba(180, 83, 9, 0.1) 0, transparent 50%) !important;
   background-attachment: fixed;
 }
 
@@ -60,32 +45,40 @@ body {
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Ajuste para Notch en iOS */
-.safe-pt {
-  padding-top: env(safe-area-inset-top);
-}
+/* Ajuste para Notch en iOS y Safe Areas */
+.safe-pt { padding-top: env(safe-area-inset-top); }
+.safe-pb { padding-bottom: env(safe-area-inset-bottom); }
 
-/* Animaciones Estándar */
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideInFromBottom { 
-  from { transform: translateY(1rem); opacity: 0; } 
+/* Animaciones de Entrada Optimizadas */
+@keyframes slideUp { 
+  from { transform: translateY(100%); opacity: 0; } 
   to { transform: translateY(0); opacity: 1; } 
 }
 
-.animate-in {
-  animation: fadeIn 0.5s ease-out forwards;
+@keyframes zoomInCustom {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 
-.fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.slide-in-from-bottom {
-  animation: slideInFromBottom 0.5s ease-out forwards;
+/* Responsive Fluid Typography */
+h1 { font-size: clamp(2rem, 8vw, 6rem); }
+h2 { font-size: clamp(1.5rem, 6vw, 4.5rem); }
+
+/* Fix para pantallas ultra pequeñas */
+@media (max-width: 380px) {
+  .p-6 { padding: 1rem !important; }
+  .p-8 { padding: 1.5rem !important; }
+  .rounded-[3rem] { border-radius: 1.5rem !important; }
+  .rounded-[4rem] { border-radius: 2rem !important; }
 }
 
-/* Fix para clases específicas de Tailwind que a veces fallan en CDN */
-.bg-clip-text {
-  -webkit-background-clip: text;
-  background-clip: text;
+/* Adaptive Modal Container */
+@media (max-width: 640px) {
+  .modal-container {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

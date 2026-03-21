@@ -106,7 +106,7 @@ const Goals: React.FC<{ goals: Goal[], refreshState: () => void }> = ({ goals, r
         <div className="absolute top-0 right-0 w-64 h-64 sm:w-96 sm:h-96 bg-amber-600/10 blur-[100px] -mr-32 -mt-32" />
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="space-y-4 text-center md:text-left">
-            <h2 className="text-3xl sm:text-6xl font-black uppercase tracking-tighter font-heading leading-tight">
+            <h2 className="text-3xl sm:text-6xl font-black uppercase tracking-tighter font-heading leading-tight italic uppercase">
               CENTRO DE <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-600 to-yellow-500">MISIONES</span>
             </h2>
             <div className="flex flex-wrap justify-center md:justify-start gap-2 sm:gap-3">
@@ -121,12 +121,8 @@ const Goals: React.FC<{ goals: Goal[], refreshState: () => void }> = ({ goals, r
             </div>
           </div>
 
-          <button 
-            onClick={() => { feedback.playClick(); setShowAddModal(true); }}
-            className="w-full md:w-auto group relative px-10 py-5 sm:px-12 sm:py-6 bg-gradient-to-r from-amber-600 to-orange-700 text-white rounded-[1.8rem] sm:rounded-[2.2rem] font-black uppercase text-[10px] sm:text-xs tracking-[0.2em] shadow-2xl shadow-amber-600/30 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-4"
-          >
-            <Plus className="w-5 h-5 sm:w-6 h-6 group-hover:rotate-90 transition-transform" />
-            Nueva Misión
+          <button onClick={() => setShowAddModal(true)} className="w-full md:w-auto group relative px-10 py-5 sm:px-12 sm:py-6 bg-gradient-to-r from-amber-600 to-orange-700 text-white rounded-[1.8rem] sm:rounded-[2.2rem] font-black uppercase text-[10px] sm:text-xs tracking-[0.2em] shadow-2xl active:scale-95 transition-all flex items-center justify-center gap-4">
+            <Plus className="w-5 h-5 sm:w-6 h-6" /> Nueva Misión
           </button>
         </div>
       </section>
@@ -137,7 +133,7 @@ const Goals: React.FC<{ goals: Goal[], refreshState: () => void }> = ({ goals, r
                <ListFilter className="w-6 h-6" />
             </div>
             <div>
-               <h3 className="text-xl font-black uppercase tracking-tighter">Divisiones de Fe</h3>
+               <h3 className="text-xl font-black uppercase tracking-tighter italic">Divisiones de Fe</h3>
                <p className="text-[10px] font-black uppercase tracking-widest opacity-40">Selecciona tu rango de combate</p>
             </div>
          </div>
@@ -155,63 +151,46 @@ const Goals: React.FC<{ goals: Goal[], refreshState: () => void }> = ({ goals, r
          </div>
       </div>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 px-2 sm:px-0">
         {filteredGoals.map((goal) => {
           const config = getTierConfig(goal.type);
           const progressPercent = (goal.progress / goal.total) * 100;
 
           return (
-            <div key={goal.id} className={`p-8 sm:p-10 rounded-[3rem] border-2 transition-all hover:scale-[1.02] relative group overflow-hidden ${goal.completed ? (isDarkMode ? 'bg-emerald-950/10 border-emerald-500/20' : 'bg-emerald-50 border-emerald-100 shadow-emerald-100/20') : (isDarkMode ? 'bg-amber-950/5 border-white/5' : 'bg-white border-amber-50 shadow-xl shadow-amber-100/10')}`}>
-              <div className="absolute -top-10 -right-10 opacity-5 group-hover:rotate-12 transition-transform duration-1000">
-                <div className={config.color}>{config.icon}</div>
-              </div>
-
-              <div className="flex justify-between items-start mb-8 relative z-10">
-                 <div className={`p-4 rounded-2xl ${config.bg} ${config.color} ${config.glow} border ${config.border}`}>
+            <div key={goal.id} className={`p-8 sm:p-10 rounded-[3rem] border-2 transition-all hover:translate-y-[-10px] relative group overflow-hidden ${goal.completed ? (isDarkMode ? 'bg-emerald-950/10 border-emerald-500/20' : 'bg-emerald-50 border-emerald-100 shadow-emerald-100/20') : (isDarkMode ? 'bg-amber-950/5 border-white/5 shadow-2xl shadow-black/30' : 'bg-white border-amber-50 shadow-xl')}`}>
+              <div className="flex justify-between items-start mb-8">
+                 <div className={`p-4 rounded-2xl ${config.bg} ${config.color} border ${config.border} shadow-lg`}>
                     {config.icon}
                  </div>
                  <div className="text-right">
-                    <span className="text-[9px] font-black uppercase tracking-widest opacity-40">Rango {goal.type}</span>
+                    <span className="text-[9px] font-black uppercase tracking-widest opacity-40 italic">Rango {goal.type}</span>
                     <p className={`text-lg font-black ${config.color}`}>+{config.xp} XP</p>
                  </div>
               </div>
 
-              <div className="space-y-6 relative z-10">
+              <div className="space-y-6">
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center gap-4">
-                    <h4 className={`text-xl font-black uppercase tracking-tight truncate ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{goal.title}</h4>
-                    {goal.completed && <Sparkles className="w-5 h-5 text-yellow-500 animate-pulse shrink-0" />}
-                  </div>
-                  {goal.description && (
-                    <p className={`text-xs font-medium leading-relaxed opacity-60 line-clamp-2 ${isDarkMode ? 'text-slate-300' : 'text-slate-600'}`}>
-                      {goal.description}
-                    </p>
-                  )}
+                  <h4 className={`text-xl font-black uppercase tracking-tight italic ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{goal.title}</h4>
+                  {goal.description && <p className="text-xs font-medium opacity-60 line-clamp-2">{goal.description}</p>}
                 </div>
 
                 <div className="space-y-3">
                   <div className="flex justify-between items-end">
-                    <span className="text-[9px] font-black uppercase tracking-widest text-amber-700/60">{goal.period}</span>
+                    <span className="text-[8px] font-black uppercase tracking-widest text-amber-700/60">{goal.period}</span>
                     <span className="text-xs font-black text-amber-600">{goal.progress} / {goal.total}</span>
                   </div>
                   <div className={`h-4 w-full rounded-full border p-1 overflow-hidden ${isDarkMode ? 'bg-black/40 border-white/5' : 'bg-amber-50 border-amber-100'}`}>
-                    <div 
-                      className={`h-full rounded-full bg-gradient-to-r from-amber-600 via-orange-600 to-yellow-500 shadow-lg transition-all duration-1000 ${goal.completed ? 'animate-pulse' : ''}`}
-                      style={{ width: `${Math.max(8, progressPercent)}%` }}
-                    />
+                    <div className="h-full rounded-full bg-gradient-to-r from-amber-600 to-yellow-500 shadow-lg transition-all duration-1000" style={{ width: `${Math.max(8, progressPercent)}%` }} />
                   </div>
                 </div>
 
                 <div className="pt-6 border-t border-amber-500/10 flex justify-between items-center">
-                  <button onClick={() => shareContent(goal.title, `¡He completado la misión "${goal.title}" en Ignite! ✨`)} className="p-3 text-amber-700/40 hover:text-amber-500 transition-colors">
+                  <button onClick={() => shareContent(goal.title, `Misión completada: ${goal.title}`)} className="p-3 text-amber-700/40 hover:text-amber-500">
                     <Share2 className="w-5 h-5" />
                   </button>
                   {!goal.completed && (
-                    <button 
-                      onClick={() => { feedback.playClick(); updateGoalProgress(goal.id, 1); refreshState(); }}
-                      className="px-6 py-3 rounded-xl bg-amber-600 text-white font-black uppercase text-[9px] tracking-widest shadow-lg shadow-amber-600/20 active:scale-95 transition-all flex items-center gap-2"
-                    >
-                      Completar <ChevronRight className="w-4 h-4" />
+                    <button onClick={() => { feedback.playClick(); updateGoalProgress(goal.id, 1); refreshState(); }} className="px-6 py-3 rounded-xl bg-amber-600 text-white font-black uppercase text-[9px] tracking-widest shadow-lg active:scale-95 transition-all">
+                      Progresar <ChevronRight className="w-4 h-4 inline" />
                     </button>
                   )}
                 </div>
@@ -219,124 +198,51 @@ const Goals: React.FC<{ goals: Goal[], refreshState: () => void }> = ({ goals, r
             </div>
           );
         })}
-        {filteredGoals.length === 0 && (
-          <div className="col-span-full py-20 text-center opacity-40">
-            <Info className="w-12 h-12 mx-auto mb-4 text-amber-500" />
-            <p className="text-sm font-black uppercase tracking-widest">No hay misiones activas en este rango.</p>
-          </div>
-        )}
       </section>
 
-      <section className={`p-6 sm:p-12 rounded-[2.5rem] sm:rounded-[3rem] border-2 space-y-8 ${isDarkMode ? 'bg-amber-950/5 border-white/5' : 'bg-white border-amber-50 shadow-xl'}`}>
-        <div className="flex items-center gap-4">
-           <div className="p-3 bg-amber-600 rounded-2xl text-white shadow-lg shadow-amber-600/20">
-             <Activity className="w-5 h-5 sm:w-6 h-6" />
-           </div>
-           <div>
-             <h3 className="text-lg sm:text-xl font-black uppercase tracking-tighter font-heading">Historial de Ascenso</h3>
-             <p className="text-[8px] sm:text-[10px] font-black uppercase tracking-widest text-amber-700/40">Tu crecimiento espiritual en el tiempo</p>
-           </div>
-        </div>
-
-        <div className="h-[250px] sm:h-[350px] w-full mt-4 relative overflow-hidden" style={{ minHeight: '250px' }}>
-          {isMounted ? (
-            <ResponsiveContainer width="100%" height="100%" minHeight={200} minWidth={100} debounce={100}>
-              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorXP" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#d97706" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#d97706" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(217,119,6,0.1)'} />
-                <XAxis 
-                  dataKey="date" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 9, fontWeight: 800, fill: isDarkMode ? '#78350f' : '#b45309' }} 
-                  dy={10}
-                />
-                <YAxis hide domain={['auto', 'auto']} />
-                <Tooltip 
-                  contentStyle={{
-                    backgroundColor: isDarkMode ? '#1a1a1a' : '#fff',
-                    borderRadius: '16px',
-                    border: 'none',
-                    boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
-                    fontSize: '10px',
-                    fontWeight: '800'
-                  }}
-                />
-                <Area type="monotone" dataKey="xp" stroke="#d97706" strokeWidth={4} fillOpacity={1} fill="url(#colorXP)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="h-full w-full flex items-center justify-center">
-              <Loader2 className="w-8 h-8 text-amber-500 animate-spin" />
-            </div>
-          )}
-        </div>
-      </section>
-
+      {/* MODAL NUEVA MISIÓN (ADAPTIVE SHEET) */}
       {showAddModal && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-6 bg-black/90 backdrop-blur-2xl animate-in fade-in duration-300">
-           <div className={`w-full max-w-xl rounded-[4rem] overflow-hidden border-2 shadow-2xl animate-in zoom-in-95 duration-500 ${isDarkMode ? 'bg-[#0a0502] border-amber-500/20' : 'bg-white border-white'}`}>
-              <div className="relative h-44 bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-600 flex flex-col items-center justify-center text-center p-8">
-                 <Target className="w-24 h-24 text-white/10 absolute animate-pulse" />
-                 <h3 className="relative z-10 text-3xl font-black uppercase tracking-tighter text-white">Nueva Misión</h3>
-                 <p className="relative z-10 text-[10px] font-black uppercase tracking-[0.4em] text-white/60">Traza tu camino de luz</p>
-                 <button onClick={() => setShowAddModal(false)} className="absolute top-8 right-8 p-3 bg-black/20 text-white rounded-full hover:bg-black/40 transition-all z-20">
-                    <X className="w-6 h-6" />
-                 </button>
-              </div>
+        <div className="fixed inset-0 z-[300] flex flex-col sm:justify-center sm:items-center bg-black/95 backdrop-blur-xl animate-in fade-in p-0 sm:p-6">
+          <div className="relative w-full h-full sm:h-auto sm:max-h-[95vh] sm:max-w-2xl sm:rounded-[4.5rem] bg-[#050301] border-t-2 sm:border-2 border-amber-500/20 flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95">
+            <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-amber-600 to-orange-600" />
+            
+            <header className="p-6 sm:p-10 flex items-center justify-between border-b border-white/5 sticky top-0 bg-[#050301] z-10">
+               <div className="flex flex-col">
+                  <h3 className="text-2xl sm:text-4xl font-black uppercase tracking-tighter text-white italic">Nueva Misión</h3>
+                  <p className="text-[8px] font-black uppercase tracking-[0.4em] text-amber-600/40">Traza tu camino de luz</p>
+               </div>
+               <button onClick={() => setShowAddModal(false)} className="p-4 bg-white/5 hover:bg-white/10 rounded-2xl text-white transition-all shadow-xl">
+                  <X className="w-6 h-6" />
+               </button>
+            </header>
 
-              <div className="p-10 space-y-8 overflow-y-auto max-h-[60vh] scrollbar-hide">
-                <div className="space-y-6">
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-600 ml-4">Nombre de la Misión</label>
-                    <input 
-                      value={newGoal.title}
-                      onChange={(e) => setNewGoal({...newGoal, title: e.target.value})}
-                      placeholder="Ej: Leer los Salmos de gratitud"
-                      className={`w-full px-8 py-5 rounded-3xl border-2 outline-none font-bold text-sm transition-all ${isDarkMode ? 'bg-black/40 border-white/5 text-white focus:border-amber-50' : 'bg-slate-50 border-transparent focus:bg-white focus:border-amber-600 shadow-inner'}`}
-                    />
-                  </div>
-
-                  <div className="space-y-3">
-                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-600 ml-4">Descripción (Opcional)</label>
-                    <textarea 
-                      value={newGoal.description}
-                      onChange={(e) => setNewGoal({...newGoal, description: e.target.value})}
-                      placeholder="¿Cuál es el propósito espiritual de esta misión?..."
-                      className={`w-full px-8 py-5 rounded-3xl border-2 outline-none font-medium text-sm h-24 resize-none transition-all ${isDarkMode ? 'bg-black/40 border-white/5 text-white focus:border-amber-50' : 'bg-slate-50 border-transparent focus:bg-white focus:border-amber-600 shadow-inner'}`}
-                    />
-                  </div>
+            <div className="flex-1 overflow-y-auto p-6 sm:p-16 space-y-8 scrollbar-hide">
+              <div className="space-y-6">
+                <div className="space-y-2">
+                   <label className="text-[9px] font-black uppercase tracking-[0.4em] text-amber-600/60 ml-4">Nombre de la Misión</label>
+                   <input value={newGoal.title} onChange={(e) => setNewGoal({...newGoal, title: e.target.value})} placeholder="Ej: Lectura Diaria" className="w-full px-8 py-5 rounded-2xl bg-white/5 border-2 border-white/5 text-white outline-none focus:border-amber-500 transition-all font-bold" autoFocus />
+                </div>
+                <div className="space-y-2">
+                   <label className="text-[9px] font-black uppercase tracking-[0.4em] text-amber-600/60 ml-4">Descripción</label>
+                   <textarea value={newGoal.description} onChange={(e) => setNewGoal({...newGoal, description: e.target.value})} placeholder="¿Qué quieres lograr?..." className="w-full px-8 py-5 rounded-3xl bg-white/5 border-2 border-white/5 text-white outline-none focus:border-amber-500 h-24 resize-none transition-all" />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-600 ml-4">Categoría</label>
+                    <label className="text-[9px] font-black uppercase tracking-[0.4em] text-amber-600/60 ml-4">Rango</label>
                     <div className="flex flex-col gap-2">
                        {(['Bronce', 'Plata', 'Oro'] as Goal['type'][]).map(t => (
-                         <button 
-                          key={t}
-                          onClick={() => setNewGoal({...newGoal, type: t})}
-                          className={`py-4 rounded-xl font-black uppercase text-[9px] tracking-widest border transition-all ${newGoal.type === t ? 'bg-amber-600 text-white border-amber-600 shadow-lg' : 'bg-amber-500/5 dark:bg-white/5 text-slate-400 border-transparent'}`}
-                         >
+                         <button key={t} onClick={() => setNewGoal({...newGoal, type: t})} className={`py-4 rounded-xl font-black uppercase text-[9px] tracking-widest border transition-all ${newGoal.type === t ? 'bg-amber-600 text-white border-amber-600 shadow-lg' : 'bg-white/5 text-slate-400 border-transparent'}`}>
                            {t}
                          </button>
                        ))}
                     </div>
                   </div>
                   <div className="space-y-3">
-                    <label className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-600 ml-4">Periodicidad</label>
+                    <label className="text-[9px] font-black uppercase tracking-[0.4em] text-amber-600/60 ml-4">Frecuencia</label>
                     <div className="flex flex-col gap-2">
                        {(['Diario', 'Semanal', 'Mensual'] as Goal['period'][]).map(p => (
-                         <button 
-                          key={p}
-                          onClick={() => setNewGoal({...newGoal, period: p})}
-                          className={`py-4 rounded-xl font-black uppercase text-[9px] tracking-widest border transition-all ${newGoal.period === p ? 'bg-orange-600 text-white border-orange-600 shadow-lg' : 'bg-amber-500/5 dark:bg-white/5 text-slate-400 border-transparent'}`}
-                         >
+                         <button key={p} onClick={() => setNewGoal({...newGoal, period: p})} className={`py-4 rounded-xl font-black uppercase text-[9px] tracking-widest border transition-all ${newGoal.period === p ? 'bg-orange-600 text-white border-orange-600 shadow-lg' : 'bg-white/5 text-slate-400 border-transparent'}`}>
                            {p}
                          </button>
                        ))}
@@ -344,27 +250,22 @@ const Goals: React.FC<{ goals: Goal[], refreshState: () => void }> = ({ goals, r
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-6 bg-amber-500/5 rounded-[2.5rem] border border-amber-500/10">
+                <div className="p-6 bg-amber-500/5 rounded-[2rem] border border-amber-500/10 flex justify-between items-center">
                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-amber-500/10 rounded-xl text-amber-600">
-                         <Star className="w-5 h-5 fill-current" />
-                      </div>
+                      <Star className="w-6 h-6 text-amber-600 fill-current" />
                       <div>
-                         <span className="block text-[10px] font-black uppercase tracking-widest text-amber-800">Recompensa Automática</span>
+                         <span className="block text-[8px] font-black uppercase tracking-widest text-amber-800">Recompensa</span>
                          <span className="text-xl font-black text-amber-600">+{currentRewardXP} XP</span>
                       </div>
                    </div>
                 </div>
-
-                <button 
-                  onClick={handleCreateGoal}
-                  disabled={!newGoal.title.trim()}
-                  className="w-full py-7 rounded-[2.5rem] bg-gradient-to-r from-amber-600 to-orange-700 text-white font-black uppercase tracking-[0.4em] text-xs shadow-2xl shadow-amber-600/40 active:scale-95 transition-all disabled:opacity-30 disabled:grayscale"
-                >
-                  Confirmar Misión
-                </button>
               </div>
-           </div>
+
+              <div className="pt-6 pb-12 sm:pb-0">
+                <button onClick={handleCreateGoal} disabled={!newGoal.title.trim()} className="w-full py-8 rounded-[2.5rem] bg-amber-600 text-white font-black uppercase tracking-[0.3em] text-[10px] shadow-2xl active:scale-95 transition-all">Confirmar Misión</button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

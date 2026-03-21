@@ -1,15 +1,14 @@
 
 import React, { useState, useRef } from 'react';
-import { Camera, Edit2, LogOut, Award, Flame, Moon, Sun, Medal, Crown, BookOpen, Music, Heart, Volume2, Share2, Trash2, X, Star, Zap, Shield, Trophy, ChevronRight, Bookmark, Sparkles, AlertTriangle, Bell, BellOff, ToggleLeft, ToggleRight, Loader2, Globe, EyeOff, MessageCircle, ArrowUpRight } from 'lucide-react';
+import { Camera, Edit2, LogOut, Award, Flame, Moon, Sun, Medal, Crown, BookOpen, Music, Heart, Volume2, Share2, Trash2, X, Star, Zap, Shield, Trophy, ChevronRight, Bookmark, Sparkles, AlertTriangle, Bell, BellOff, ToggleLeft, ToggleRight, Loader2, Globe, EyeOff, MessageCircle, ArrowUpRight, Smartphone } from 'lucide-react';
 import { User, Badge, BibleVerse, Playlist } from '../types';
 import { BADGES } from '../constants';
 import { updateUser, loadDB, toggleFavorite, addNotification } from '../store/db';
 import { tts } from '../services/ttsService';
 import { feedback } from '../services/audioFeedback';
 import { shareContent } from '../services/shareService';
-import { notificationService } from '../services/notificationService';
 
-const Profile: React.FC<{ user: User, refreshState: () => void, onLogout: () => void, setActiveTab?: (tab: string) => void }> = ({ user, refreshState, onLogout, setActiveTab }) => {
+const Profile: React.FC<{ user: User, refreshState: () => void, onLogout: () => void, setActiveTab?: (tab: string) => void, installPrompt?: any }> = ({ user, refreshState, onLogout, setActiveTab, installPrompt }) => {
   const state = loadDB();
   const isDarkMode = state.user.theme === 'dark';
   const [isEditing, setIsEditing] = useState(false);
@@ -22,6 +21,14 @@ const Profile: React.FC<{ user: User, refreshState: () => void, onLogout: () => 
   const nextLevelPoints = Math.pow(user.level + 1, 2) * 100;
   const currentLevelStart = Math.pow(user.level, 2) * 100;
   const progress = ((user.points - currentLevelStart) / (nextLevelPoints - currentLevelStart)) * 100;
+
+  const handleInstallClick = async () => {
+    if (!installPrompt) return;
+    feedback.playClick();
+    installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    console.log(`PWA: Instalación ${outcome}`);
+  };
 
   const handleSave = () => {
     feedback.playClick();
@@ -161,6 +168,14 @@ const Profile: React.FC<{ user: User, refreshState: () => void, onLogout: () => 
             </div>
 
             <div className="flex flex-wrap justify-center sm:justify-start gap-3 pt-4">
+              {installPrompt && (
+                <button 
+                  onClick={handleInstallClick}
+                  className="px-8 py-3 bg-amber-600 text-white rounded-xl font-black uppercase text-[9px] tracking-widest shadow-lg shadow-amber-600/20 flex items-center gap-2 animate-bounce"
+                >
+                  <Smartphone className="w-4 h-4" /> Instalar App
+                </button>
+              )}
               <button 
                 onClick={() => { feedback.playClick(); onLogout(); }} 
                 className={`px-8 py-3 rounded-xl font-black uppercase text-[9px] tracking-widest transition-all ${isDarkMode ? 'bg-orange-500/10 text-orange-500 hover:bg-orange-500/20' : 'bg-orange-50 text-orange-700 hover:bg-orange-100'}`}

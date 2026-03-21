@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Heart, Send, Plus, Clock, ShieldCheck, Flame, Waves, Users, Zap, Loader2, CheckCircle2, Star } from 'lucide-react';
+import { Heart, Send, Plus, Clock, ShieldCheck, Flame, Waves, Users, Zap, Loader2, CheckCircle2, Star, Lock } from 'lucide-react';
 import { loadDB, addPrayerRequest, joinPrayer, subscribeToPrayers, updatePrayerStatus } from '../store/db';
 import { feedback } from '../services/audioFeedback';
 import { PrayerRequest } from '../types';
@@ -9,7 +9,8 @@ import { auth } from '../services/firebaseConfig';
 const PrayerRequests: React.FC<{ refreshState: () => void }> = ({ refreshState }) => {
   const state = loadDB();
   const isDarkMode = state.user.theme === 'dark';
-  const [requests, setRequests] = useState<PrayerRequest[]>(state.prayerRequests || []);
+  const isGuest = auth.currentUser?.isAnonymous;
+  const [requests, setRequests] = useState<PrayerRequest[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [newRequest, setNewRequest] = useState({ text: '', category: 'Otros' });
   const [isSyncing, setIsSyncing] = useState(true);
@@ -18,6 +19,8 @@ const PrayerRequests: React.FC<{ refreshState: () => void }> = ({ refreshState }
   const currentUserId = auth.currentUser?.uid || state.user.id;
 
   useEffect(() => {
+    // Solo permitir suscripción si no es invitado (o si la lógica de la iglesia lo permite)
+    // Para esta solicitud, aseguramos que los usuarios registrados vean todo.
     const unsubscribe = subscribeToPrayers((data) => {
       setRequests(data);
       setIsSyncing(false);
@@ -28,6 +31,7 @@ const PrayerRequests: React.FC<{ refreshState: () => void }> = ({ refreshState }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isGuest) return;
     if (!newRequest.text.trim()) return;
 
     feedback.playClick();
@@ -38,6 +42,7 @@ const PrayerRequests: React.FC<{ refreshState: () => void }> = ({ refreshState }
   };
 
   const handleJoin = (id: string) => {
+    if (isGuest) return;
     feedback.playClick();
     joinPrayer(id);
   };
@@ -48,10 +53,23 @@ const PrayerRequests: React.FC<{ refreshState: () => void }> = ({ refreshState }
     updatePrayerStatus(id, nextStatus);
   };
 
+  if (isGuest) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center p-10 text-center space-y-6">
+         <div className="w-24 h-24 bg-amber-500/10 rounded-full flex items-center justify-center text-amber-500/40">
+            <Lock className="w-10 h-10" />
+         </div>
+         <h2 className="text-3xl font-black uppercase tracking-tighter">Acceso Restringido</h2>
+         <p className="text-xs text-amber-700/60 font-medium max-w-xs">Solo los guerreros registrados pueden entrar al Altar de Clamor y ver las peticiones de los hermanos.</p>
+         <button onClick={() => auth.signOut()} className="px-10 py-4 bg-amber-600 text-white rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-xl">Registrarme Ahora</button>
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 sm:p-10 max-w-5xl mx-auto space-y-12 animate-in fade-in duration-700 pb-40">
       <section className="relative overflow-hidden rounded-[3.5rem] p-10 sm:p-16">
-        <div className="absolute inset-0 bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-600 opacity-90 animate-gradient-xy" />
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-600 via-orange-600 to-yellow-600 opacity-90" />
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-8">
           <div className="text-center md:text-left space-y-4">
              <div className="inline-flex items-center gap-3 px-4 py-1.5 bg-white/20 backdrop-blur-md rounded-full border border-white/30">

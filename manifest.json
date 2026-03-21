@@ -3,47 +3,45 @@
   "id": "com.ignite.youth.church.v2.3",
   "name": "Ignite Youth Church",
   "short_name": "Ignite",
-  "description": "Plataforma espiritual para la nueva generación con Biblia RVR1960.",
+  "description": "Comunidad espiritual y Biblia RVR1960 para la nueva generación.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#7c3aed",
-  "theme_color": "#7c3aed",
+  "background_color": "#111111",
+  "theme_color": "#d97706",
   "icons": [
     {
-      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=7c3aed&width=192&height=192&v=2",
+      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=d97706&width=192&height=192",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=7c3aed&width=192&height=192&v=2",
+      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=d97706&width=192&height=192",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=7c3aed&width=512&height=512&v=2",
+      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=d97706&width=512&height=512",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=7c3aed&width=512&height=512&v=2",
+      "src": "https://api.dicebear.com/7.x/shapes/png?seed=Ignite&backgroundColor=d97706&width=512&height=512",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "categories": ["lifestyle", "social"],
-  "screenshots": [
+  "categories": ["lifestyle", "social", "education"],
+  "shortcuts": [
     {
-      "src": "https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1080&q=80",
-      "sizes": "1080x1920",
-      "type": "image/jpeg",
-      "form_factor": "narrow",
-      "label": "Ignite Mobile"
+      "name": "Leer Biblia",
+      "url": "./index.html?tab=bible",
+      "icons": [{ "src": "https://api.dicebear.com/7.x/shapes/png?seed=Book&backgroundColor=d97706", "sizes": "192x192" }]
     }
   ]
 }
